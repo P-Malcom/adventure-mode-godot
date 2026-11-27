@@ -586,6 +586,7 @@ func player_look(delta):
 		global_rotation_degrees.x = clamp(global_rotation_degrees.x, -60,20)
 	else:
 		var original_rot_x = global_rotation_degrees.x
+		cam.position.y = cam.target_curr.y+2
 		look_at(cam.target_curr)
 		global_rotation_degrees.x = original_rot_x
 		#global_rotation_degrees.y = global_rotation_degrees.y #rotate_toward(original_rot_y, global_rotation_degrees.y, 50 * delta)
