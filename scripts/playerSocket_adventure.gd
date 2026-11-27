@@ -214,13 +214,13 @@ func _collect_inputs(delta):
 	if Input.is_action_just_pressed(player_prefix + "look_lock"):
 		look_lock = !look_lock
 		if look_lock:
-			locked_target = find_closest_target() #Moved proceeding code into function
+			locked_target = find_closest_target(20.0) #Moved proceeding code into function
 			if locked_target == null:
 				look_lock = false
 				ganty_thing.look_at(thrall.global_position + (thrall.global_basis.z * 50))
 
 #Logic extracted into function to be reusable upon target dying
-func find_closest_target():
+func find_closest_target(radius: float):
 	var potential_enemies = get_tree().get_nodes_in_group("enemies")
 	if MgrPlayerSocket.player_type == "enemy":
 		potential_enemies = get_tree().get_nodes_in_group("allies")
@@ -237,9 +237,9 @@ func find_closest_target():
 	var win_dot = 10.0
 	for enemy in enemies:
 		# easy out checks 
-		if enemy.character.alive == false:	#FIXME: another instance of nested lookup that probably shouln't happen?
+		if enemy.character.alive == false:	#FIXME: another instance of nested lookup that probably shouln't happen? Additionally, upon exiting and reentering the level, this attribute is not reset
 			continue
-		if thrall.global_position.distance_to(enemy.global_position) > 20:
+		if thrall.global_position.distance_to(enemy.global_position) > radius:
 			continue
 		# cull front half of camera? wait, vector math? here?
 		var my_dot = mainCam.global_basis.z.dot((enemy.global_position - mainCam.global_position).normalized())
@@ -321,8 +321,8 @@ func input_hand_switching():
 
 func target_lock(delta : float, go_dir : Vector3):
 	if look_lock:
-		if locked_target.character.alive == false:	#FIXME: This is going to require some tweaks in actor.gd, currently the character var for alive is changed but not the actor var			
-			locked_target = find_closest_target()	#instead of unlocking, find the next viable target to lock onto
+		if locked_target.character.alive == false:	#FIXME: This is going to require some tweaks in actor.gd, currently the character var for alive is changed but not the actor var. Additionally, upon exiting and reentering the level, this attribute is not reset			
+			locked_target = find_closest_target(10.0)	#instead of unlocking, find the next viable target to lock onto
 			if locked_target == null:
 				look_lock = false
 		else:
