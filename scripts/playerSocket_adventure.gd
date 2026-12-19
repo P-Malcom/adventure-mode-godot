@@ -241,6 +241,13 @@ func find_closest_target(radius: float):
 			continue
 		if thrall.global_position.distance_to(enemy.global_position) > radius:
 			continue
+		var projected_pos = mainCam.unproject_position(enemy.global_position)
+		#print(enemy)
+		#print(projected_pos)
+		#print(get_viewport().get_visible_rect().size / 2.0)
+		#print(projected_pos.distance_to(get_viewport().get_visible_rect().size / 2.0))
+		if projected_pos.distance_to(get_viewport().get_visible_rect().size / 2.0) > 300.0:
+			continue
 		# cull front half of camera? wait, vector math? here?
 		var my_dot = mainCam.global_basis.z.dot((enemy.global_position - mainCam.global_position).normalized())
 		if my_dot < win_dot:
